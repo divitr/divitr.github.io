@@ -1,0 +1,82 @@
+style: 2026.2
+venues: web
+
+quantities:
+  eps = $\varepsilon$ "bottleneck scale"
+  tau = $\tau$ "escape time"
+
+
+fig critical_depth [wide]:
+  sweep depth_sweep: eps -> tau
+    data: depth_sweep, depth_theory
+    by: depth
+    y[depth_theory]: predicted
+    draw: depth_theory = line; depth_sweep = points
+    spread: whisker
+    hollow: calibration
+    loglog
+    xticks: 8e-3, 2e-2, 6e-2
+    xfmt: sci
+    key: upper right all ncol = 2
+    xlabel: "bottleneck scale $\varepsilon$"
+    ylabel: "escape time $\tau$"
+  parity depth_parity: predicted -> tau
+    data: depth_parity, depth_parity_diagonal
+    draw: depth_parity_diagonal = line
+    by: depth
+    spread: whisker
+    loglog
+    limits: equal pad 1.8x
+    xlabel: "predicted $\tau$"
+    ylabel: "observed $\tau$"
+    key: lower right all ncol = 2
+  height: 2.8in
+
+fig real_covariates [wide]:
+  parity real_targets: predicted -> tau
+    data: real_targets, real_targets_diagonal
+    draw: real_targets_diagonal = line
+    where: plotted
+    when: data
+    color: dataset
+    marker: target
+    key: upper left marker ncol = 2; lower right all
+    hollow: calibration "calibration"
+    spread: whisker
+    loglog
+    limits: equal pad 3.5% min 1.18x
+  parity real_labels: predicted -> tau
+    data: real_labels, real_labels_diagonal
+    draw: real_labels_diagonal = line
+    where: plotted
+    when: data
+    color: dataset
+    marker: target
+    key: upper left marker; lower right all
+    hollow: calibration "calibration"
+    spread: whisker
+    loglog
+    limits: equal pad 3.5% min 1.18x
+    xticks: 1000
+    yticks: 1000
+    xfmt: sci
+    yfmt: sci
+  parity real_depths: predicted -> tau
+    data: real_depths, real_depths_diagonal
+    draw: real_depths_diagonal = line
+    where: plotted
+    when: data
+    color: dataset
+    marker: target
+    key: upper left marker ncol = 2; lower right all
+    hollow: calibration "calibration"
+    spread: whisker
+    loglog
+    limits: equal pad 3.5% min 1.18x
+    xticks: 10, 1000, 100000
+    yticks: 1, 10, 100, 1000, 10000, 100000
+    xfmt: sci
+    yfmt: sci
+  xlabel: "predicted escape time"
+  ylabel: "observed $\tau$"
+  height: 2.6in

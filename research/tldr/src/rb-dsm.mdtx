@@ -63,7 +63,7 @@ Equipped with an understanding of the main ideas, we can now start to answer the
 The first step is to identify our analog of a sufficient statistic here. Recalling that our probability law is defined only on the manifold, we really only care about points on the manifold. So, a natural sufficient statistic type thing to condition on here is the nearest point projection: the map {\pi} that sends every noisy point back to whichever point on the manifold it's closest to.
 
 image:
-src: research/tldr/rb-dsm/hero_diagram.png;
+fig: hero_diagram;
 alt: Noisy points in the ambient space mapped by nearest-point projection back onto a curved manifold.;
 width: 80%;
 caption: Projecting points back onto the manifold.
@@ -84,7 +84,7 @@ the average of {T_\sigma} over every noisy point that projects back to the same 
 In fact, this reduces the variance just like in the Rao-Blackwell Theorem. {\pi(X)} isn't a sufficient statistic in the classical sense, but we don't need it to be: the law of total variance already gives {\operatorname{Var}(r_\sigma) \leq \operatorname{Var}(T_\sigma)}. In the below image, {r_\sigma} is the Rao-Blackwellized target, while {T_\sigma} is the non-RBized target.
 
 image:
-src: research/tldr/rb-dsm/variance_collapse.png;
+fig: variance_collapse;
 alt: Variance of the Rao-Blackwellized target staying well below the non-Rao-Blackwellized target as the noise scale shrinks.;
 width: 80%;
 caption: Rao-Blackwellization reduces variance.
@@ -137,7 +137,7 @@ A neat result here is that at {d=2} the coefficient is exactly zero. On the roun
 This is demonstrated in the top row of the below figure. The bottom row shows the sample-complexity gain from Rao-Blackwellization: the RB target gives lower score error at small and moderate training set sizes, with the gap closing as {N} grows.
 
 image:
-src: research/tldr/rb-dsm/langevin_concentration.png;
+fig: langevin_concentration;
 alt: Top row, equilibrium bias rising with dimension and vanishing on the round 2-sphere; bottom row, the Rao-Blackwellized target giving lower score error than ambient DSM across training set sizes.;
 width: 95%;
 caption: Top: equilibrium bias grows with dimension (and vanishes on {S^2}). Bottom: score error vs. training set size.

@@ -4,10 +4,9 @@ date: May 05, 2026;
 desc: When do neural networks first learn features?;
 emoji: 🐎;
 paper_link: https://arxiv.org/abs/2605.01288;
+visibility: visible;
 
-**[NOTE]** Still a work in progress; some parts are rough.
-
-Generally, when a network is trained from small initialization (i.e. all its weights are initially very small), we tend to see a pretty characteristic pattern: long plateaus where loss barely drops, with sharp drops as new features are acquired. This "saddle-to-saddle" structure is pretty well understood for deep linear networks (where the activation function is {\operatorname{Id}: x \mapsto x}). For nonlinear networks, why this happens remains mysterious; here we try to provide a result that shows that deep nonlinear networks are not that different than their linear counterparts.
+Generally, when a network is trained from small initialization (i.e. all its weights are initially very small), we tend to see a pretty characteristic pattern: long plateaus where loss barely drops, with sharp drops as new features are acquired. This "saddle-to-saddle" structure is pretty well understood for deep linear networks (where the activation function is {\operatorname{Id}: x \mapsto x}). For nonlinear networks, why this happens remains mysterious; here we try to provide a result that shows that deep nonlinear networks are not that different than their linear counterparts. In particular, we ask: how long does the network sit on that first plateau?
 
 image:
 src: research/tldr/saddle-escape/saddle-to-saddle.png;
@@ -16,84 +15,9 @@ caption: Saddle-to-saddle training dynamics (image from [learningmechanics.pub](
 width: 95%;
 end image;
 
-## Background
-
-### Deep Linear Networks
-
-Much of the existing theory for optimization dynamics is based in the deep linear network model: an {L}-layer network without any activation function, just a long chain of matrix multiplications {\hat y = W_L \cdots W_1 x}. Although the model is simple, deep linear networks exhibit surprisingly nontrivial dynamics during gradient flow ({\dot W = - \nabla_W \mathcal L}) and many features of deep learning (e.g. saddle-to-saddle structure, low-rank bias, progressive feature learning) appear here in an analytically tractable form ref@saxe2014exactsolutionsnonlineardynamics.
-
-A lot of the reason deep linear networks are so nice to analyze is due to the conservation law of the imbalance of the weight matrix norms between adjacent layers:
-{
-    \Delta_\ell \doteq \|W_{\ell+1}\|_F^2 - \|W_\ell\|_F^2.
-}
-For linear networks, one can show {\dot \Delta_\ell = 0} for all {\ell} ref@du2018balanced. Intuitively, the network only ever sees the composition {W_{\ell+1}\sigma(W_\ell h)}, so if {\sigma} is linear we can shrink {W_\ell} by any factor {c} and grow {W_{\ell+1}} by {1/c} without changing the output function. The loss then has a flat direction, and gradient flow cannot move along a direction in which the loss doesn't change, so whatever that rescaling moves is frozen.
-
-In a broader sense, this follows for any activation function that satisfies Euler's homogeneity identity: {z \cdot \sigma'(z) = \sigma(z)}, e.g. for {\sigma(z) = z} or ReLU.[^linear_euler] So, if we define the functional
-{
-    \varphi_\sigma(z) \doteq z\sigma'(z) - \sigma(z),
-}
-for a 1-homogeneous function, it vanishes exactly. This is actually a much bigger deal than it seems; this conserved quantity is what makes linear network analysis work!
-
-### Nonlinear Activations
-
-For a general nonlinear activation {\sigma}, {\varphi_\sigma \not\equiv 0} and our neat conservation law is not guaranteed.
-
-To remedy this, let us study the Taylor expansion of {\varphi_\sigma} near zero. Writing {\sigma(u) = \alpha u + a_q u^q + O(u^{q+1})} with {\alpha = \sigma'(0) > 0}, the linear part cancels in {\varphi_\sigma} (that is what Euler's identity says), and the first surviving term has order {q}:
-{
-    \varphi_\sigma(z) = (q-1)a_q z^q + O(z^{q+1}).
-}
-For {\operatorname{tanh}}, {\sigma(z) \approx z - z^3/3}, so {\varphi_{\tanh}(z) = z\mathrm{sech}^2(z) - \tanh(z) \approx -\tfrac{2}{3}z^3}, giving {q = 3}. For a quadratic activation {\sigma(z) = z + a_2 z^2} one gets {\varphi_\sigma(z) = a_2 z^2}, so {q = 2}.
-
-That's kinda the main idea underlying the whole paper. Near the origin (where our network is initialized, since we take initialization tending to zero), the pre-activations (i.e. the values passed into the activation) are small, so {\varphi_\sigma(z) \approx c_q z^q} is *high order* small. Thus, the conservation law is only "slightly broken" and we can track exactly its drift to order {q}, which gives us enough control to do what we want to with our analysis. A similar argument in principle is the physics small angle approximation; {\sin\theta \neq \theta}, but the error is cubic, so for small swings we may use the linear theory and carry a correction to be bounded later.
-
-## Imbalance and Drift
-
-Consider an {L}-layer network {\hat y = W_L \sigma(W_{L-1} \cdots \sigma(W_1 x) \cdots)} with pre-activations {z_\ell \doteq W_\ell \sigma(z_{\ell-1})} and population loss {\mathcal{L}}.
-
-theorem[imbalance-identity]:
-For any smooth activation {\sigma} and any differentiable loss {\mathcal{L}},
-{
-    \frac{d\Delta_\ell}{dt} = 2\mathbb{E}\left[\bigl\langle W_{\ell+1}^\top \nabla_{z_{\ell+1}} \mathcal{L}, \varphi_\sigma(z_\ell) \bigr\rangle\right].
-}
-end theorem;
-
-The proof is quite natural; it follows by considering scaling before and after activation is applied; we outline it below.
-
-Scaling layer {\ell} and scaling layer {\ell+1} both act on the same object {z_{\ell+1} = W_{\ell+1}\sigma(z_\ell)}, but they enter in different places; one multiplies the argument of {\sigma}, the other multiplies its output. Differentiating each at {s=0},
-{
-    \frac{d}{ds}\Big[W_{\ell+1}\sigma\bigl((1+s)z_\ell\bigr)\Big] = W_{\ell+1}\bigl(z_\ell \odot \sigma'(z_\ell)\bigr), \qquad \frac{d}{ds}\Big[(1+s)W_{\ell+1}\sigma(z_\ell)\Big] = W_{\ell+1}\sigma(z_\ell).
-}
-Subtracting gives that the difference is {\varphi_\sigma}. The imbalance drifts at the rate by which {\sigma} fails to commute with scaling.
-
-Some important comments on the above: (1) the identity is exact and assumes basically nothing, and (2) the right-hand side is a correlation between the upstream gradient at layer {\ell+1} and {\varphi_\sigma} applied to the pre-activations at layer {\ell}. When {\varphi_\sigma \equiv 0} we recover exact conservation; when it doesn't vanish, the drift is controlled by how large {\varphi_\sigma(z_\ell)} is, and near the saddle that is {O(\varepsilon^q)}.[^matrix_version]
-
-Note that we are using an approximation that is valid near the origin in order to analyze the event which is fundamentally defined as taking the network away from the origin (learning features). So, "escape" is declared at a small fixed threshold rather than at the end of training. Then the time integral we take is dominated by the early part, where the network is deepest inside the regime the approximation covers.[^threshold] Most of the actual work in the paper is showing that this defect stays negligible along the entire trajectory, and not just at initialization.
-
-## Reducing the ODE
-
-Approximate conservation now gives us the same thing the linear theory has, plus an error we need to control. If the bottleneck layers (those initialized at scale {\varepsilon}) start at comparable scales, they will stay comparable for the whole escape, so instead of tracking {r} matrices we can reduce the problem to only tracking their shared gain.
-
-Note that these layer gains have no real reason to agree with each other, and once the escape is over they definitely don't, but through the transition itself they move in unison.
-
-The other neat reduction we will want to make is that near the saddle every layer's gradient collapses to rank one, and every layer points along the *same* rank-one direction. So, we also want to track the network's overlap with the one direction it's being pushed in; call it {\gamma}. Then, we have the following relation between the layer gain and the overlap:
-{
-    \dot Y \asymp \Gamma\gamma, \qquad \dot\gamma \gtrsim \Gamma Y^{r-1},
-}
-where {Y} is the squared gain of the first bottleneck layer and {\Gamma} is the strength of the signal the data presents (we'll pin it down in a moment). This is fundamentally a feedback loop! The network can only grow its channel as fast as it is correlated with the target, and it can only become correlated with the target as fast as the channel lets signal through.[^loop] Near the origin both are tiny, which is what causes the plateau. Integrating this loop gives us the main escape time law.
-
 ## Critical-Depth Law
 
-Suppose {r} of the {L} layers initialize at scale {\varepsilon \to 0^+} (call these the bottleneck layers) and the remaining {L - r} initialize at scale {\Theta(1)}. By the reduction above, all {r} bottleneck layers share a magnitude {y(t)}, with {Y = y^2}.
-
-Now, note that the gradient driving any one bottleneck layer is the product of the signals passing through all of the *other* bottleneck layers, so it scales as {y^{r-1}} (a layer does not appear in its own gradient). The {L-r} full-size layers contribute {O(1)} factors and only really change the prefactor. So the scalar ODE for the shared bottleneck magnitude is
-{
-    \dot y \asymp \Gamma y^{r-1},
-}
-and the time to get from {y(0) = \varepsilon} out to a small fixed threshold {\vartheta} is given by
-{
-    \tau \asymp \frac{1}{\Gamma}\int_\varepsilon^\vartheta y^{-(r-1)}dy.
-}
-Then, everything we need follows immediately from the behavior of that integral!
+Suppose {r} of the {L} layers initialize at scale {\varepsilon \to 0^+} (call these the bottleneck layers) and the remaining {L - r} initialize at scale {\Theta(1)}. Our main result is that the time it takes to escape the first saddle is set entirely by {r} and some quantity {\Gamma} that measures the strength of the signal the data presents (we'll get to this later).
 
 theorem[critical-depth][Critical-Depth Escape Law]:
 As {\varepsilon \to 0^+}, the escape time satisfies
@@ -102,57 +26,64 @@ As {\varepsilon \to 0^+}, the escape time satisfies
 }
 end theorem;
 
-The {-(r-2)} exponent has a pretty neat interpretation: one power of {\varepsilon} is consumed because each layer's gradient is {y^{r-1}} rather than {y^r}, and a second is absorbed by the integral. The threshold at {r=2} is pretty interesting since it's the minimal bottleneck for which the escape time diverges at all as {\varepsilon \to 0}.
-
 image:
-src: research/tldr/saddle-escape/critical_depth.png;
+fig: critical_depth;
 alt: Escape time against bottleneck scale for critical depths one through six;
-caption: Critical depth predicts escape time. Left: escape times under population flow (dots) against the prediction (lines) for {r = 1, \dots, 6}. For each {r} the prefactor is fixed at the smallest initialization scale (the open dot) and every other scale is held out. Right: predicted against observed on those held-out scales.
+caption: **Critical depth predicts escape time.** Left: escape times under population flow (dots) against prediction (lines) for {r = 1, \dots, 6}. Right: predicted against observed on held-out scales.
 width: 95%;
 end image;
 
-It is also worth remarking on the absence of width or total depth in the asymptotic theorem. In addition, the escape time law does not depend on the activation or number of features in the target. At first, this is somewhat surprising: width multiplies the number of directions the flow could move in, extra depth multiplies the number of compositions, and changing the activation changes the loss landscape. However, none of these matter because of the rank-one structure from the earlier section; since we can reduce the high-dimensional ODE to a 1D ODE, the only things that matter are the quantities given in the escape law.
+Note the absence of width or total depth in thm@critical-depth. In addition, the escape time law does not depend on the activation or number of features in the target. At first, this is somewhat surprising: width multiplies the number of directions the flow could move in, extra depth multiplies the number of compositions, and changing the activation changes the loss landscape. Our result makes use of a neat reduction that allows us to ignore all of these extra factors.
 
-## Data Contribution
+## Approximate Conservation
 
-Near the origin the activations are all evaluated close to zero, where {\sigma(u) \approx \alpha u}, so the network *is* a linear map to leading order. A linear map can only correlate with the linear part of the target, so every nonlinearity in the target is invisible to the network until it has already moved. So the only property of the data that can possibly set the initial clock is the input-output correlation
+Much of the existing theory for optimization dynamics is based in the deep linear network model: an {L}-layer network without any activation function, i.e., a long chain of matrix multiplications {\hat y = W_L \cdots W_1 x} ref@saxe2014exactsolutionsnonlineardynamics. A lot of the reason deep linear networks are so nice to analyze is due to the conservation law of the imbalance of the weight matrix norms between adjacent layers:
+{
+    \Delta_\ell \doteq \|W_{\ell+1}\|_F^2 - \|W_\ell\|_F^2.
+}
+For linear networks, one can show {\dot \Delta_\ell = 0} (where the dot denotes a time derivative) for all {\ell} ref@du2018balanced. Intuitively, the network only ever sees the composition {W_{\ell+1}\sigma(W_\ell h)}, so if {\sigma} is linear we can shrink {W_\ell} by any factor {c} and grow {W_{\ell+1}} by {1/c} without changing the output function. The loss then has a "flat" direction and since there is no gradient to follow there, whatever that rescaling moves does not change throughout training.
+
+More generally, the conservation law holds exactly whenever the functional
+{
+    \varphi_\sigma(z) \doteq z\sigma'(z) - \sigma(z)
+}
+vanishes, e.g. for {\sigma(z) = z} or ReLU (almost everywhere, technically we have to ignore {z=0}). For a general nonlinear activation though, {\varphi_\sigma \not\equiv 0} and our neat conservation law is not guaranteed. However, writing {\sigma(u) = \alpha u + a_q u^q + O(u^{q+1})} (standard Taylor expansion), the linear part cancels and
+{
+    \varphi_\sigma(z) = (q-1)a_q z^q + O(z^{q+1}).
+}
+
+That's kinda the main idea of the paper. Near the origin, where our network is initialized (since here we study initialization tending to zero), the preactivations are small, so {\varphi_\sigma(z) = O(z^q)} is "high order" small. Thus, the conservation law is only a little bit broken and we can track exactly its drift to order {q}, which gives us enough control to do what we want to with our analysis (indeed, much of the work in this paper is just propagating that error term and showing it never gets big enough to mess anything up). A similar argument in principle is the small angle approximation; {\sin\theta \neq \theta}, but the error is cubic, so for small swings we may use the linear theory and carry a correction to be bounded later.[^drift]
+
+Approximate conservation now gives us the same thing the linear theory has (plus an error we need to control). If the bottleneck layers start at comparable scales, they will stay comparable for the whole escape, so instead of tracking {r} matrices we can reduce the problem to only tracking their shared gain {g(t) \approx \|W_\ell(t)\|}, which by approximate balance is (up to a small correction) the same for every bottleneck layer {\ell}. (Here, think of gain the same way we do in control theory: it just says how much a signal passing through a layer is amplified or damped.) Now, note that the gradient driving any one bottleneck layer is the product of the signals passing through all of the *other* bottleneck layers, so it scales as {g^{r-1}} (a layer does not appear in its own gradient). So,
+{
+    \dot g \asymp \Gamma g^{r-1}, \qquad \tau \asymp \frac{1}{\Gamma}\int_\varepsilon^\vartheta g^{-(r-1)}dg,
+}
+where {\vartheta} is some small fixed escape threshold (meaning we say the network has escaped the saddle point once it hits {\vartheta}), and the critical-depth law follows immediately from evaluating that integral for different values of {r}. This is fundamentally a feedback loop! The network can only grow its channel as fast as it is correlated with the target, and it can only become correlated with the target as fast as the channel lets signal through.[^loop] Near the origin, both the channel and correlation are very small, hence the plateau.
+
+This is also why width, depth, and the activation don't show up. Near the saddle, every layer's gradient collapses to rank one, all pointing along the same direction, so the high-dimensional ODE reduces to the 1D ODE above, and the only things that matter are the quantities in thm@critical-depth.
+
+## Data Correlation
+
+Near the origin the activations are all evaluated close to zero, where {\sigma(u) \approx \alpha u}, so the network is a linear map *to leading order*. It's pretty clear that a linear map can only correlate with the linear part of the target, so every nonlinearity in the target is invisible to the network until it has already moved. So the only property of the data that can possibly set the initial clock is the input-output correlation
 {
     \Gamma = \bigl\|\mathbb{E}[yx]\bigr\|.
 }
 
-It is important to note that {\Gamma} is the norm of a *vector* sum. If the target is built from several features {v_k} with amplitudes {\beta_k}, each one contributes a vector {\propto \beta_k u_k \hat a_k}, where {\hat a_k} is the direction of {\Sigma v_k}, and these add with signs:
-{
-    \Gamma = h_\sigma\Bigl\|\textstyle\sum_k \beta_k u_k \hat a_k\Bigr\|.
-}
-Here {\Sigma = \mathbb{E}[xx^\top]} is the input covariance, the target is {y = \sum_k \beta_k \sigma(v_k^\top x/s_k)} for unit vectors {v_k} with {s_k^2 = v_k^\top \Sigma v_k}, {u_k = \|\Sigma v_k\|/s_k}, and {h_\sigma = \mathbb{E}[g\sigma(g)]} is the linear part of {\sigma} for a standardized input {g}. Thus, two features whose covariance images point in opposing directions partially cancel one another. If you rotate them in favor of them cancelling out, {\Gamma} decreases, and the network sits on the plateau proportionally longer, even though neither feature has become any weaker on its own. This also has the interesting consequence that a teacher direction that is misaligned with {\Sigma} gets presented to the network *more* strongly than its own variance would suggest.[^uk]
+It is important to note that {\Gamma} is the norm of a *vector* sum. If the target is built from several features, each one contributes its own vector, and these add with signs. Thus, two features whose contributions point in opposing directions partially cancel one another, and the network sits on the plateau longer, even though neither feature has individually changed in strength.
+
+The nice feature about {\Gamma} is that it's just a correlation, so we never need to know the target function! On a real dataset, we can just compute {\hat\Gamma = \bigl\|n^{-1}\sum_i y_i x_i\bigr\|}.
 
 image:
-src: research/tldr/saddle-escape/signal_geometry.png;
-alt: Escape slowdown as two teacher modes rotate toward cancellation;
-caption: {\Gamma} predicts escape time. Left: slowdown as two equally weighted features rotate toward cancellation, against the vector prediction (solid) and a baseline that ignores the angle between them (dashed). Right: predicted against observed under input anisotropy and mode interference, with the prefactor fixed once on a separate isotropic single-mode condition.
-width: 95%;
-end image;
-
-Because {\Gamma} is just a correlation, you never really need to decompose the target into features to compute it, and nothing in the definition dictates whether expectation is over a population or a finite sample. So, on a real dataset it is {\hat\Gamma = \bigl\|n^{-1}\sum_i y_i x_i\bigr\|}, which is computable from real data without any knowledge of the true data-generating function.
-
-image:
-src: research/tldr/saddle-escape/real_covariates.png;
+fig: real_covariates;
 alt: Predicted against observed escape times on MNIST and CIFAR-10 covariates;
-caption: The same predictions on real covariates. Left and center: predicted against observed escape times on MNIST and CIFAR-10, for targets built from the covariates and from the class labels respectively. Right: critical-depth predictions for {r = 2, \dots, 5}. Open points are the calibration conditions; everything else is held out.
+caption: **thm@critical-depth predicts scaling on real covariates.** Left and center: predicted against observed escape times on MNIST and CIFAR-10, for targets built from the covariates and from the class labels respectively. Right: thm@critical-depth predictions for {r = 2, \dots, 5}.
 width: 95%;
 end image;
 
-## Feature Arrival Timing
+That's the paper in a nutshell, but looking back at the first figure, the obvious interpretation is that a single step corresponds to a single feature being learned. This isn't necessarily the case, however! When individual features actually arrive is covered in Section 5 of the paper if you're interested; I'll omit it from here since it's a bit more technical to explain.
 
-Looking at the first figure (the loss staircase), the obvious interpretation is that a single step corresponds to a single feature being learned. Our theory says *when* the network leaves the first saddle, but the picture above makes it tempting to assume that departure is really several departures, one per feature, that are averaged together. This isn't necessarily the case, however!
-
-This part is a bit difficult to explain why without getting quite technical, but if you're interested, this is covered in Section 5 of the paper.
-
-[^linear_euler]: This should be quite easy to verify yourself.
-[^matrix_version]: The scalar relation controls the relative *size* of adjacent layers, which isn't enough on its own; we can in fact lift the theorem to a matrix version, which is what we actually use.
-[^threshold]: It also means "escape time" is defined up to the choice of threshold. Changing the threshold only affects the constant, not the exponent.
-[^loop]: The control-theoretic reading of this (a loop gain, and the question of determining when it exceeds one) is largely inspired by a discussion in one of my classes, summed up really nicely in ref@rechtblog.
-[^uk]: Concretely, writing {s_k^2 = v_k^\top \Sigma v_k} for the variance along the unit direction {v_k}, Cauchy-Schwarz gives {u_k = \|\Sigma v_k\|/s_k \geq s_k}, with equality exactly when {v_k} is an eigenvector of {\Sigma}. The gap {u_k^2 - s_k^2} is {\operatorname{Var}_{\mu_k}(\lambda)/s_k^2}, where {\mu_k} weights each eigenvalue {\lambda} of {\Sigma} by the squared component of {v_k} along its eigenvector, i.e. the spread of {v_k} across the eigenvalues of the covariance.
+[^drift]: Concretely, one can show {\dot\Delta_\ell = 2\mathbb{E}\bigl[\langle W_{\ell+1}^\top \nabla_{z_{\ell+1}} \mathcal{L}, \varphi_\sigma(z_\ell) \rangle\bigr]} exactly, for any smooth activation and loss. It's actually quite an intuitive proof that follows from the same rescaling argument we used to justify the deep linear conservation! If you want to try deriving this yourself, start by considering scaling the pre-activations by some factor, and compare it to scaling the post-activations by that same factor; the claim follows almost immediately.
+[^loop]: This was largely inspired by a discussion in one of my classes, summed up really nicely in ref@rechtblog.
 
 bibliography:
 @misc{saxe2014exactsolutionsnonlineardynamics,

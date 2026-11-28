@@ -1,0 +1,82 @@
+style: 2026.2
+venues: web
+
+series:
+  T_sigma = noisy "$\mathbb{E}\Vert T_\sigma\Vert^2$"
+  r_sigma = smooth "$\mathbb{E}\Vert r_\sigma(\pi(X))\Vert^2$"
+  d_over_sigma2 = noisy_theory "$d/\sigma^2$ (theory)"
+  rb_asymptote = smooth_theory "$\mathbb{E}\Vert \nabla_M \,\log q\Vert^2$ (theory)"
+  raw = raw "raw (ambient DSM)"
+  debiased = rb "RB+debias"
+  truth = truth "truth: vMF$(\kappa{=}5)$"
+  rb_mlp = raw "MLP, raw target (ambient DSM)"
+  rb_mlp_smoothed = rb "MLP, RB-smoothed target"
+
+quantities:
+  sigma = $\sigma$ "noise scale"
+
+
+fig variance_collapse [col]:
+  xy second_moment: sigma -> moment
+    data: second_moment, second_moment_theory
+    by: series
+    draw: second_moment_theory = line; second_moment = errorbar
+    order: d_over_sigma2, rb_asymptote, T_sigma, r_sigma
+    loglog
+    xlim: 0.0264..0.224
+    ylim: 0.5..3330.43
+    key: center left
+    xlabel: "noise scale $\sigma$"
+    ylabel: "second moment"
+  height: 3.2in
+  legend: none
+
+fig langevin_concentration [wide]:
+  kde equilibrium_density: z -> density
+    cols: d
+    by: drift
+    series-label: label
+    order: raw, debiased, truth
+    fill: raw, debiased
+    frame: dim_payoff_panels xlo = x_lo xhi = 1 ylo = 0
+    note: upper left boxed "{note}" from dim_payoff_panels
+    legend: row above
+    title: "{manifold_label}"
+    ystep: 0.5
+    ystep[2]: 2
+    xlabel: "$z \cdot \mu$"
+    ylabel: "density"
+  learning learning_curves: N -> mse
+    cols: d
+    by: estimator
+    series-label: label
+    band: band_lo, band_hi
+    draw: linepoint
+    frame: dim_payoff_panels ylo = learn_ylo yhi = learn_yhi
+    loglog
+    legend: row below
+    xlabel: "training set size $N$"
+    ylabel: "score MSE"
+  col-labels: "", "", ""
+  heights: 1, 1.05
+  height: 4.9in
+  share: none
+  letters: none
+
+fig hero_diagram [wide]:
+  width: 5.2in
+  geometry:
+    xlim: -3.19..3.14
+    ylim: -0.82..2.62
+    equal
+    noaxis
+    curve manifold = 0.35*sin(0.9*x) - 0.05*x over -3..3 #1f3b4d lw 2.2
+    arrows tangent from hero_arrows where element == "tangent_guide" #6b7f8a dashed nohead
+    arrows projection from hero_arrows where element == "projection" #888888 dashed
+    arrows raw from hero_arrows where element == "raw" #b5651d
+    arrows rb from hero_arrows where element == "rb" #3a8a8a lw 2.8
+    points X from hero_points where element == "X" #1f3b4d open size 50
+    point z at 0, 0 #1f3b4d filled size 80
+    labels from hero_labels
+  legend: none
+  letters: none

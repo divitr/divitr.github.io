@@ -1,0 +1,40 @@
+{
+ "attrs": {
+  "lower": 177.85742732812673,
+  "source": "saddle-escape/artifacts/bundles",
+  "upper": 14387.259290234739
+ },
+ "columns": {
+  "observed": {
+   "quantity": {
+    "label": "observed escape time",
+    "name": "observed"
+   },
+   "role": "value"
+  },
+  "predicted": {
+   "quantity": {
+    "label": "predicted escape time",
+    "name": "predicted"
+   },
+   "role": "value"
+  },
+  "series": {
+   "role": "series"
+  },
+  "tau": {
+   "quantity": {
+    "label": "observed escape time",
+    "name": "tau"
+   },
+   "role": "value"
+  }
+ },
+ "name": "real_targets_diagonal",
+ "order": [
+  "series",
+  "predicted",
+  "observed",
+  "tau"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "attrs": {
+  "d": 2,
+  "figure": "fig1",
+  "kappa": 2.0,
+  "mc": {
+   "generator": "numpy default_rng",
+   "n": 2000000,
+   "seed": 1
+  },
+  "score_sq": 2.148804681216521,
+  "source": "manifold-rb-score/empirics",
+  "xlim": [
+   0.0264,
+   0.22400000000000003
+  ],
+  "xscale": "log",
+  "ylim": [
+   0.5,
+   3330.4295157522292
+  ],
+  "yscale": "log"
+ },
+ "columns": {
+  "label": {
+   "role": "text"
+  },
+  "label_tex": {
+   "role": "text"
+  },
+  "moment": {
+   "err": "moment_se",
+   "quantity": {
+    "label": "second moment",
+    "name": "moment"
+   },
+   "role": "value"
+  },
+  "moment_se": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "moment"
+   },
+   "role": "err"
+  },
+  "series": {
+   "role": "series"
+  },
+  "sigma": {
+   "quantity": {
+    "label": "noise scale",
+    "name": "sigma",
+    "symbol": "$\\sigma$"
+   },
+   "role": "value"
+  },
+  "trials": {
+   "quantity": {
+    "label": "trials",
+    "name": "trials"
+   },
+   "role": "key"
+  }
+ },
+ "name": "second_moment",
+ "order": [
+  "series",
+  "label",
+  "label_tex",
+  "sigma",
+  "moment",
+  "moment_se",
+  "trials"
+ ]
+}

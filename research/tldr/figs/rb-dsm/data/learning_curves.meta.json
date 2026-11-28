@@ -1,0 +1,124 @@
+{
+ "attrs": {
+  "figure": "fig4",
+  "kappa": 5.0,
+  "legend_order_bottom": [
+   "rb_mlp",
+   "rb_mlp_smoothed"
+  ],
+  "legend_order_top": [
+   "raw",
+   "debiased",
+   "truth"
+  ],
+  "row": "b",
+  "row_labels": {
+   "a": "Equilibrium ($\\sigma=0.3$)",
+   "b": "Sample complexity ($\\sigma=0.1$)"
+  },
+  "sigma_equilibrium": 0.3,
+  "sigma_learning": 0.1,
+  "source": "manifold-rb-score/empirics",
+  "xscale": "log",
+  "yscale": "log"
+ },
+ "columns": {
+  "N": {
+   "quantity": {
+    "label": "training set size",
+    "name": "N",
+    "symbol": "$N$"
+   },
+   "role": "value"
+  },
+  "band_hi": {
+   "quantity": {
+    "label": "score MSE",
+    "name": "band_hi"
+   },
+   "role": "value"
+  },
+  "band_hi_delta": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "mse"
+   },
+   "role": "err"
+  },
+  "band_lo": {
+   "quantity": {
+    "label": "score MSE",
+    "name": "band_lo"
+   },
+   "role": "value"
+  },
+  "band_lo_delta": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "mse"
+   },
+   "role": "err"
+  },
+  "d": {
+   "quantity": {
+    "label": "dimension $d$",
+    "name": "d"
+   },
+   "role": "key"
+  },
+  "estimator": {
+   "role": "series"
+  },
+  "label": {
+   "role": "text"
+  },
+  "manifold_label": {
+   "role": "text"
+  },
+  "mse": {
+   "err_hi": "band_hi_delta",
+   "err_lo": "band_lo_delta",
+   "quantity": {
+    "label": "score MSE",
+    "name": "mse"
+   },
+   "role": "value"
+  },
+  "mse_sem": {
+   "quantity": {
+    "label": "standard error of score MSE",
+    "name": "mse_sem"
+   },
+   "role": "value"
+  },
+  "plotted": {
+   "flag_label": "plotted",
+   "role": "flag"
+  },
+  "trials": {
+   "quantity": {
+    "label": "trials",
+    "name": "trials"
+   },
+   "role": "key"
+  }
+ },
+ "name": "learning_curves",
+ "order": [
+  "d",
+  "manifold_label",
+  "estimator",
+  "label",
+  "N",
+  "mse",
+  "mse_sem",
+  "band_lo",
+  "band_hi",
+  "trials",
+  "plotted",
+  "band_lo_delta",
+  "band_hi_delta"
+ ]
+}

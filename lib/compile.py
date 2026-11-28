@@ -128,7 +128,33 @@ class MDTXCompiler:
         self._mtimes  = {}
         self._heading_slugs = {}
         self._missing_cites = []
+        self._slug = ""
         self.problems = []
+
+    def figs_dir(self, slug: str) -> Path:
+        return self.root_dir / "figs" / slug
+
+    def fig_inputs(self, slug: str) -> List[Path]:
+        d = self.figs_dir(slug)
+        if not (d / "project.figs").exists():
+            return []
+        files = [d / n for n in ("project.figs", "style.py", "figgleton.toml")]
+        files += sorted((d / "data").glob("*")) if (d / "data").is_dir() else []
+        return [f for f in files if f.is_file()]
+
+    def ensure_figs(self, slug: str):
+        inputs = self.fig_inputs(slug)
+        if not inputs:
+            return
+        outputs = list((self.figs_dir(slug) / "out" / "web").glob("*.svg"))
+        newest = max(f.stat().st_mtime for f in inputs)
+        if outputs and (os.environ.get("CI") or min(f.stat().st_mtime for f in outputs) >= newest):
+            return
+        print(f"Building figures for {slug}...")
+        script = Path(__file__).resolve().parent.parent / ".github" / "scripts" / "build-figs.sh"
+        result = subprocess.run(["bash", str(script), slug], cwd=script.parent.parent.parent)
+        if result.returncode != 0:
+            self.problems.append(f"{slug}: figure build failed")
 
     def scan(self) -> List[Path]:
         return list(self.source_dir.glob("*.mdtx"))
@@ -683,6 +709,9 @@ class MDTXCompiler:
                 if l.startswith('alt:'):     alt     = l.split(':',1)[1].strip().rstrip(';')
                 if l.startswith('width:'):   width   = l.split(':',1)[1].strip().rstrip(';')
                 if l.startswith('caption:'): caption = l.split(':',1)[1].strip().rstrip(';')
+                if l.startswith('fig:'):
+                    name = l.split(':',1)[1].strip().rstrip(';')
+                    src = f"/research/tldr/figs/{self._slug}/out/web/{name}.svg"
 
             for prefix in ['research/', 'assets/']:
                 if src.startswith(prefix):
@@ -1578,7 +1607,9 @@ class MDTXCompiler:
         raw  = path.read_text(encoding='utf8')
         self._heading_slugs = {}
         self._missing_cites = []
-        
+        self._slug = path.stem
+        self.ensure_figs(path.stem)
+
         raw, url_map = self.extract_all_urls(raw)
         
         raw  = self.remove_comments(raw)
@@ -1635,7 +1666,7 @@ class MDTXCompiler:
         paper_link = meta.get('paper_link', '').strip()
         if paper_link and desc_html:
             label = 'arXiv' if 'arxiv' in paper_link.lower() else 'paper'
-            link_tag = f' <a class="tldr-paper-link" href="{paper_link}" target="_blank" rel="noopener noreferrer">[{label}]</a>'
+            link_tag = f' <span class="tldr-paper-link">[<a href="{paper_link}" target="_blank" rel="noopener noreferrer">{label}</a>]</span>'
             desc_html = desc_html.replace('</p>\n', f'{link_tag}</p>\n', 1)
 
         body = self.apply_emphasis(body)
@@ -1749,7 +1780,8 @@ class MDTXCompiler:
             while True:
                 files_changed = []
                 for f in self.scan():
-                    if self.changed(f):
+                    figs_changed = [g for g in self.fig_inputs(f.stem) if self.changed(g)]
+                    if self.changed(f) or figs_changed:
                         self.compile_file(f)
                         files_changed.append(f)
                 
@@ -1800,9 +1832,12 @@ if __name__=="__main__":
             sys.exit(compiler.exit_status())
 
         print(f"Watching {file_path.name} for changes...")
+        for f in compiler.fig_inputs(file_path.stem):
+            compiler.changed(f)
         try:
             while True:
-                if compiler.changed(file_path):
+                figs_changed = [f for f in compiler.fig_inputs(file_path.stem) if compiler.changed(f)]
+                if compiler.changed(file_path) or figs_changed:
                     print(f"Changes detected in {file_path.name}, recompiling...")
                     compiler.compile_file(file_path)
                     compiler.update_research_index()

@@ -1,0 +1,44 @@
+{
+ "attrs": {
+  "event_theta": 0.1,
+  "figure": "figure1",
+  "formula": "tau_hat(eps) = median(tau[eps0]) * s_r(eps)/s_r(eps0); s_1 = 1, s_2 = log(theta/eps), s_r = eps^-(r-2) - theta^-(r-2)",
+  "panel": "a",
+  "source": "saddle-escape/artifacts/bundles"
+ },
+ "columns": {
+  "depth": {
+   "role": "series"
+  },
+  "eps": {
+   "quantity": {
+    "label": "bottleneck scale",
+    "name": "eps",
+    "symbol": "$\\varepsilon$"
+   },
+   "role": "value"
+  },
+  "predicted": {
+   "quantity": {
+    "label": "escape time",
+    "name": "predicted",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "r": {
+   "quantity": {
+    "label": "depth $r$",
+    "name": "r"
+   },
+   "role": "key"
+  }
+ },
+ "name": "depth_theory",
+ "order": [
+  "depth",
+  "r",
+  "eps",
+  "predicted"
+ ]
+}

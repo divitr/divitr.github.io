@@ -1,0 +1,129 @@
+{
+ "attrs": {
+  "figure": "figure3",
+  "lower": 170.98957237123187,
+  "panel": "b",
+  "source": "saddle-escape/artifacts/bundles",
+  "target_title": "label task",
+  "upper": 7725.024537538558,
+  "xlim": [
+   144.90641726375583,
+   9115.528954295498
+  ],
+  "ylim": [
+   144.90641726375583,
+   9115.528954295498
+  ]
+ },
+ "columns": {
+  "Gamma": {
+   "quantity": {
+    "label": "rate",
+    "name": "Gamma",
+    "symbol": "$\\Gamma$"
+   },
+   "role": "value"
+  },
+  "calibration": {
+   "flag_label": "calibration",
+   "role": "flag"
+  },
+  "dataset": {
+   "role": "series"
+  },
+  "eps": {
+   "quantity": {
+    "label": "bottleneck scale",
+    "name": "eps",
+    "symbol": "$\\varepsilon$"
+   },
+   "role": "value"
+  },
+  "eps_index": {
+   "role": "key"
+  },
+  "plotted": {
+   "flag_label": "plotted",
+   "role": "flag"
+  },
+  "predicted": {
+   "quantity": {
+    "label": "predicted escape time",
+    "name": "predicted"
+   },
+   "role": "value"
+  },
+  "target": {
+   "family": "target",
+   "quantity": {
+    "label": "label task",
+    "name": "target"
+   },
+   "role": "key"
+  },
+  "target_index": {
+   "role": "key"
+  },
+  "tau": {
+   "err_hi": "tau_err_hi",
+   "err_lo": "tau_err_lo",
+   "quantity": {
+    "label": "observed escape time",
+    "name": "tau"
+   },
+   "role": "value"
+  },
+  "tau_err_hi": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "tau"
+   },
+   "role": "err"
+  },
+  "tau_err_lo": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "tau"
+   },
+   "role": "err"
+  },
+  "tau_max": {
+   "quantity": {
+    "label": "maximum observed escape time",
+    "name": "tau_max"
+   },
+   "role": "value"
+  },
+  "tau_min": {
+   "quantity": {
+    "label": "minimum observed escape time",
+    "name": "tau_min"
+   },
+   "role": "value"
+  },
+  "valid": {
+   "flag_label": "valid",
+   "role": "flag"
+  }
+ },
+ "name": "real_labels",
+ "order": [
+  "dataset",
+  "target",
+  "target_index",
+  "eps",
+  "eps_index",
+  "predicted",
+  "calibration",
+  "valid",
+  "plotted",
+  "tau",
+  "tau_min",
+  "tau_max",
+  "tau_err_lo",
+  "tau_err_hi",
+  "Gamma"
+ ]
+}

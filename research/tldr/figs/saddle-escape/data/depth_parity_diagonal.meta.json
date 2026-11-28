@@ -1,0 +1,43 @@
+{
+ "attrs": {
+  "lower": 0.15839697191480417,
+  "source": "saddle-escape/artifacts/bundles",
+  "upper": 132341791.45917228
+ },
+ "columns": {
+  "observed": {
+   "quantity": {
+    "label": "observed",
+    "name": "observed",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "predicted": {
+   "quantity": {
+    "label": "predicted",
+    "name": "predicted",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "series": {
+   "role": "series"
+  },
+  "tau": {
+   "quantity": {
+    "label": "observed",
+    "name": "tau",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  }
+ },
+ "name": "depth_parity_diagonal",
+ "order": [
+  "series",
+  "predicted",
+  "observed",
+  "tau"
+ ]
+}

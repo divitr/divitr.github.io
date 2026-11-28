@@ -1,0 +1,58 @@
+{
+ "attrs": {
+  "d": 2,
+  "figure": "fig1",
+  "kappa": 2.0,
+  "mc": {
+   "generator": "numpy default_rng",
+   "n": 2000000,
+   "seed": 1
+  },
+  "score_sq": 2.148804681216521,
+  "source": "manifold-rb-score/empirics",
+  "xlim": [
+   0.0264,
+   0.22400000000000003
+  ],
+  "xscale": "log",
+  "ylim": [
+   0.5,
+   3330.4295157522292
+  ],
+  "yscale": "log"
+ },
+ "columns": {
+  "label": {
+   "role": "text"
+  },
+  "label_tex": {
+   "role": "text"
+  },
+  "moment": {
+   "quantity": {
+    "label": "second moment",
+    "name": "moment"
+   },
+   "role": "value"
+  },
+  "series": {
+   "role": "series"
+  },
+  "sigma": {
+   "quantity": {
+    "label": "noise scale",
+    "name": "sigma",
+    "symbol": "$\\sigma$"
+   },
+   "role": "value"
+  }
+ },
+ "name": "second_moment_theory",
+ "order": [
+  "series",
+  "label",
+  "label_tex",
+  "sigma",
+  "moment"
+ ]
+}

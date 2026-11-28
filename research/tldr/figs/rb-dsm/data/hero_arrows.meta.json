@@ -1,0 +1,163 @@
+{
+ "attrs": {
+  "aspect": "equal",
+  "axis": "off",
+  "colors": {
+   "label": "#222222",
+   "manifold": "navy",
+   "projection": "#888888",
+   "raw": "red/rust",
+   "rb": "teal",
+   "tangent_guide": "slate"
+  },
+  "fiber_params": [
+   [
+    1.55,
+    -0.55
+   ],
+   [
+    1.3,
+    -0.18
+   ],
+   [
+    1.1,
+    0.05
+   ],
+   [
+    1.6,
+    0.22
+   ],
+   [
+    1.38,
+    0.58
+   ]
+  ],
+  "figure": "hero_diagram",
+  "manifold": "y = 0.35 sin(0.9 x) - 0.05 x",
+  "n_hat": [
+   -0.25615823848772273,
+   0.9666348622178216
+  ],
+  "raw_angles_deg": [
+   183,
+   191,
+   196,
+   203,
+   209
+  ],
+  "raw_lengths": [
+   0.36,
+   0.48,
+   0.28,
+   0.46,
+   0.32
+  ],
+  "rb_length": 0.8,
+  "size_in": [
+   6.5,
+   4.3
+  ],
+  "slope_at_z": 0.265,
+  "source": "manifold-rb-score/empirics",
+  "t_hat": [
+   0.9666348622178216,
+   0.25615823848772273
+  ],
+  "tangent_half_length": 1.1,
+  "xlim": [
+   -3.0,
+   3.0
+  ],
+  "ylim": [
+   -0.75,
+   2.55
+  ]
+ },
+ "columns": {
+  "alpha": {
+   "quantity": {
+    "name": "alpha"
+   },
+   "role": "value"
+  },
+  "element": {
+   "role": "series"
+  },
+  "head": {
+   "flag_label": "arrowhead",
+   "role": "flag"
+  },
+  "head_length": {
+   "quantity": {
+    "label": "arrowhead length (pt)",
+    "name": "head_length"
+   },
+   "role": "value"
+  },
+  "head_width": {
+   "quantity": {
+    "label": "arrowhead half width (pt)",
+    "name": "head_width"
+   },
+   "role": "value"
+  },
+  "index": {
+   "role": "key"
+  },
+  "ls": {
+   "role": "text"
+  },
+  "lw": {
+   "quantity": {
+    "name": "lw"
+   },
+   "role": "value"
+  },
+  "x0": {
+   "quantity": {
+    "name": "x0"
+   },
+   "role": "value"
+  },
+  "x1": {
+   "quantity": {
+    "name": "x1"
+   },
+   "role": "value"
+  },
+  "y0": {
+   "quantity": {
+    "name": "y0"
+   },
+   "role": "value"
+  },
+  "y1": {
+   "quantity": {
+    "name": "y1"
+   },
+   "role": "value"
+  },
+  "z": {
+   "quantity": {
+    "name": "z"
+   },
+   "role": "value"
+  }
+ },
+ "name": "hero_arrows",
+ "order": [
+  "element",
+  "index",
+  "x0",
+  "y0",
+  "x1",
+  "y1",
+  "head",
+  "ls",
+  "lw",
+  "alpha",
+  "z",
+  "head_length",
+  "head_width"
+ ]
+}

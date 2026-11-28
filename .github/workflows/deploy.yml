@@ -26,6 +26,21 @@ jobs:
         working-directory: lib
         run: npm ci
 
+      - name: Restore built figures
+        id: figs-cache
+        uses: actions/cache@v4
+        with:
+          path: research/tldr/figs/*/out
+          key: figs-${{ hashFiles('.github/scripts/build-figs.sh', 'research/tldr/figs/*/project.figs', 'research/tldr/figs/*/style.py', 'research/tldr/figs/*/figgleton.toml', 'research/tldr/figs/*/data/**') }}
+
+      - name: Install uv
+        if: steps.figs-cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build figures
+        if: steps.figs-cache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/build-figs.sh
+
       - name: Restore compiled TLDRs
         uses: actions/cache@v4
         with:

@@ -1,0 +1,70 @@
+{
+ "attrs": {
+  "figure": "fig4",
+  "kappa": 5.0,
+  "kde": "gaussian, reflected at +-1 (mirror about 2 and -2), Silverman bandwidth 1.06 std n^-0.2, renormalised by trapezoid on a 401-point grid from x_lo to 1",
+  "legend_order_bottom": [
+   "rb_mlp",
+   "rb_mlp_smoothed"
+  ],
+  "legend_order_top": [
+   "raw",
+   "debiased",
+   "truth"
+  ],
+  "row": "a",
+  "row_labels": {
+   "a": "Equilibrium ($\\sigma=0.3$)",
+   "b": "Sample complexity ($\\sigma=0.1$)"
+  },
+  "sigma_equilibrium": 0.3,
+  "sigma_learning": 0.1,
+  "source": "manifold-rb-score/empirics"
+ },
+ "columns": {
+  "d": {
+   "quantity": {
+    "label": "dimension $d$",
+    "name": "d"
+   },
+   "role": "key"
+  },
+  "density": {
+   "quantity": {
+    "label": "density",
+    "name": "density"
+   },
+   "role": "value"
+  },
+  "drift": {
+   "role": "series"
+  },
+  "fill": {
+   "flag_label": "filled",
+   "role": "flag"
+  },
+  "label": {
+   "role": "text"
+  },
+  "manifold_label": {
+   "role": "text"
+  },
+  "z": {
+   "quantity": {
+    "name": "z",
+    "symbol": "$z \\cdot \\mu$"
+   },
+   "role": "value"
+  }
+ },
+ "name": "equilibrium_density",
+ "order": [
+  "d",
+  "manifold_label",
+  "drift",
+  "label",
+  "fill",
+  "z",
+  "density"
+ ]
+}

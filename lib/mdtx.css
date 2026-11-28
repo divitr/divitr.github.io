@@ -800,14 +800,21 @@ sup a.footnote-reference-highlighted {
     margin-bottom: 0.25rem;
 }
 
-a.tldr-paper-link {
+.tldr-paper-link {
     font-style: normal;
     color: #777;
     margin-left: auto;
     flex-shrink: 0;
 }
-a.tldr-paper-link:hover {
+.blog-post .tldr-paper-link a {
+    color: #777;
+    text-decoration: underline;
+    text-decoration-color: #ccc;
+    text-underline-offset: 2px;
+}
+.blog-post .tldr-paper-link a:hover {
     color: var(--primary-color);
+    text-decoration-color: currentColor;
 }
 
 .blog-post h2[id],

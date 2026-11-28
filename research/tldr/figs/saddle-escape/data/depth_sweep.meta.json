@@ -1,0 +1,121 @@
+{
+ "attrs": {
+  "calibration_index": 0,
+  "event_theta": 0.1,
+  "figure": "figure1",
+  "held_out_bug": "figure1.py:98 uses held_out = np.arange(len(eps) - 1), which drops the largest eps instead of the calibration index 0; panel (b) reproduces the plotted rows (held_out), held_out_intended is the presumably intended rule",
+  "panel": "a",
+  "source": "saddle-escape/artifacts/bundles",
+  "xticklabels": [
+   "$8\\!\\times\\!10^{-3}$",
+   "$2\\!\\times\\!10^{-2}$",
+   "$6\\!\\times\\!10^{-2}$"
+  ],
+  "xticks": [
+   0.008,
+   0.02,
+   0.06
+  ]
+ },
+ "columns": {
+  "calibration": {
+   "flag_label": "calibration",
+   "role": "flag"
+  },
+  "depth": {
+   "role": "series"
+  },
+  "eps": {
+   "quantity": {
+    "label": "bottleneck scale",
+    "name": "eps",
+    "symbol": "$\\varepsilon$"
+   },
+   "role": "value"
+  },
+  "eps_index": {
+   "role": "key"
+  },
+  "held_out": {
+   "flag_label": "held out (as plotted)",
+   "role": "flag"
+  },
+  "held_out_intended": {
+   "flag_label": "held out (intended)",
+   "role": "flag"
+  },
+  "predicted": {
+   "quantity": {
+    "label": "predicted",
+    "name": "predicted",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "r": {
+   "quantity": {
+    "label": "depth $r$",
+    "name": "r"
+   },
+   "role": "key"
+  },
+  "tau": {
+   "err_hi": "tau_err_hi",
+   "err_lo": "tau_err_lo",
+   "quantity": {
+    "label": "escape time",
+    "name": "tau",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "tau_err_hi": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "tau"
+   },
+   "role": "err"
+  },
+  "tau_err_lo": {
+   "extra": {
+    "hi": null,
+    "lo": null,
+    "of": "tau"
+   },
+   "role": "err"
+  },
+  "tau_max": {
+   "quantity": {
+    "label": "maximum escape time",
+    "name": "tau_max",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  },
+  "tau_min": {
+   "quantity": {
+    "label": "minimum escape time",
+    "name": "tau_min",
+    "symbol": "$\\tau_\\theta$"
+   },
+   "role": "value"
+  }
+ },
+ "name": "depth_sweep",
+ "order": [
+  "depth",
+  "r",
+  "eps",
+  "eps_index",
+  "calibration",
+  "held_out",
+  "held_out_intended",
+  "predicted",
+  "tau",
+  "tau_min",
+  "tau_max",
+  "tau_err_lo",
+  "tau_err_hi"
+ ]
+}

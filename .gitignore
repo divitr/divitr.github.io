@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 **/.DS_Store
 research/tldr/*/index.html
+research/tldr/figs/*/out/
